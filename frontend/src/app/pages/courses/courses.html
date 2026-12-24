@@ -8,7 +8,7 @@
       </div>
       @if(loading()) {
         <span class="font-mono text-xs uppercase tracking-widest text-cream/50">Chargement…</span>
-      } @else {
+      } @else if (!loadError()) {
         <p class="font-mono text-xs uppercase tracking-widest text-cream/50">{{all().length}} formation{{all().length > 1 ? 's' : ''}}</p>
       }
     </div>
@@ -17,7 +17,7 @@
   @if(loading()) {
     <div class="mt-9 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="Chargement des formations">
       @for(item of [].constructor(9); track $index) {
-        <div class="min-h-130 overflow-hidden rounded-3xl border border-line bg-cream animate-pulse">
+        <div class="min-h-130 overflow-hidden rounded-3xl border border-line bg-cream animate-pulse motion-reduce:animate-none">
           <div class="h-70 bg-paper-deep"></div>
           <div class="space-y-4 p-7">
             <div class="h-4 w-2/3 rounded bg-paper-deep"></div>
@@ -28,8 +28,14 @@
         </div>
       }
     </div>
-    <div class="mt-6 flex justify-center" role="status" aria-label="Chargement">
-      <span class="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-orange"></span>
+    <div class="mt-6 flex items-center justify-center gap-3 text-sm text-muted" role="status">
+      <span class="h-5 w-5 animate-spin motion-reduce:animate-none rounded-full border-2 border-line border-t-orange"></span>
+      Le serveur peut prendre un moment à démarrer.
+    </div>
+  } @else if (loadError()) {
+    <div role="alert" class="mt-8 rounded-2xl border border-line bg-cream p-8 text-center text-muted">
+      <p>Le catalogue n’a pas pu être chargé. Le serveur est peut-être en cours de démarrage.</p>
+      <button type="button" (click)="loadCourses()" class="mt-4 rounded-full bg-orange px-5 py-3 font-semibold text-white">Réessayer</button>
     </div>
   } @else {
     <div class="js-reveal mt-6 grid gap-3 rounded-2xl border border-line bg-cream p-3 md:grid-cols-3">
