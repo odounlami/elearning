@@ -11,11 +11,16 @@ export class Home implements AfterViewInit {
   private readonly host=inject(ElementRef<HTMLElement>);
   readonly courses=signal<Course[]>([]);
   readonly loading=signal(true);
+  readonly loadError=signal(false);
 
-  constructor(){
+  constructor(){ this.loadCourses(); }
+
+  loadCourses(): void {
+    this.loading.set(true);
+    this.loadError.set(false);
     this.service.list().subscribe({
       next:c=>{this.courses.set(c.slice(0,3));this.loading.set(false);},
-      error:()=>{this.courses.set([]);this.loading.set(false);}
+      error:()=>{this.courses.set([]);this.loadError.set(true);this.loading.set(false);}
     });
   }
 
