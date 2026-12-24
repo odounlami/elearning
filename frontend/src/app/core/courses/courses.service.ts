@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API_BASE_URL } from '../config';
 import { Course, Enrollment } from '../../shared/models/course';
-import { Observable, of, switchMap, tap } from 'rxjs';
+import { Observable, of, switchMap, tap, timeout, map } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CoursesService {
@@ -10,7 +10,15 @@ export class CoursesService {
   private readonly libraryState = signal<Enrollment[] | null>(null);
   private readonly favoritesState = signal<Course[] | null>(null);
 
-  list() { return this.http.get<Course[]>(API_BASE_URL + '/courses'); }
+  list() {
+    return this.http.get<Course[]>(API_BASE_URL + '/courses').pipe(
+      timeout({ first: 90000 }),
+      map(courses => {
+        if (!Array.isArray(courses)) throw new Error('Invalid catalogue response');
+        return courses;
+      }),
+    );
+  }
   get(id: number) { return this.http.get<Course>(API_BASE_URL + '/courses/' + id); }
 
   library(force = false): Observable<Enrollment[]> {
